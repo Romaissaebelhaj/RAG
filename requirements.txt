@@ -5,6 +5,8 @@ langchain
 langchain-community
 langchain-core
 langchain-openai
-chromadb
-ollama-python
+langchain-text-splitters
+langchain-chroma
+langchain-ollama
 tiktoken
+numpy<2.0

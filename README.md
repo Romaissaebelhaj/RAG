@@ -1,5 +1,8 @@
 # Retriever-Augmented Generation (RAG)
 
+**Author:** Anouar Ouhssain  
+**GitHub:** [Eenwar/RAG](https://github.com/Eenwar/RAG)
+
 **Retriever-Augmented Generation** (RAG) is a technique that enhances the quality and relevance of generated text by incorporating a retriever. The retriever selects the most pertinent context from external documents, which then informs the generation process. This approach is valuable for producing accurate and contextually relevant responses, as it provides the model with focused context from external sources.
 
 ---
@@ -21,7 +24,7 @@ $ pip install -r requirements.txt
    - The `ingest.py` script processes documents from the `documents` folder. This script extracts text from documents, splits it into chunks, generates embeddings, and stores them in a Chroma vector database.
    
 2. **Generating Answers**:
-   - The `LLM.py` script retrieves answers using the ingested database. Optionally, it can answer queries based on a PDF uploaded by the user.
+   - The `RAG.py` script retrieves answers using the ingested database. Optionally, it can answer queries based on a PDF uploaded by the user.
 
 ---
 

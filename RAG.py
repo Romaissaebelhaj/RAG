@@ -3,15 +3,15 @@ import os
 import PyPDF2
 
 
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain.text_splitter import CharacterTextSplitter
-from langchain_community.chat_models import ChatOllama
-from langchain_community.embeddings.ollama import OllamaEmbeddings
+from langchain_text_splitters import CharacterTextSplitter
+from langchain_ollama import ChatOllama
+from langchain_ollama import OllamaEmbeddings
 from langchain_openai import ChatOpenAI
-from langchain.schema import Document
+from langchain_core.documents import Document
 from ingest import initialize_vector_store
 
 
@@ -25,8 +25,12 @@ def read_pdf(file):
 
 
 def retrieve_from_db(question):
-    # get the model
-    model = ChatOllama(model="mistral")
+    # get the model with lower memory settings
+    model = ChatOllama(
+        model="mistral",
+        num_ctx=2048,  # Reduced context window
+        num_gpu=0  # Use CPU to avoid GPU memory issues
+    )
     # initialize the vector store
     db = initialize_vector_store()
 
@@ -50,7 +54,11 @@ def retrieve_from_db(question):
 
 
 def retriever(doc, question):
-    model_local = ChatOllama(model="mistral")
+    model_local = ChatOllama(
+        model="mistral",
+        num_ctx=2048,  # Reduced context window
+        num_gpu=0  # Use CPU to avoid GPU memory issues
+    )
     doc = Document(page_content=doc)
     doc = [doc]
     text_splitter = CharacterTextSplitter.from_tiktoken_encoder(chunk_size=800, chunk_overlap=0)
@@ -87,18 +95,46 @@ def retriever(doc, question):
 
 st.title("RAG Chatbot")
 st.write("This is a RAG chatbot that can answer questions based on a given context.")
+
+# Initialize session state for tracking errors
+if 'ollama_available' not in st.session_state:
+    st.session_state.ollama_available = True
+
 file = st.file_uploader("Upload a PDF file", type=["pdf"])
+
 if file:
     doc = read_pdf(file)
-    question = st.text_input("Ask a question")
-    if st.button("Ask"):
-        answer = retriever(doc, question)
-        st.write(answer)
+    question = st.text_input("Ask a question about the uploaded PDF", key="question_with_file")
+    if st.button("Ask", key="ask_with_file"):
+        if question:
+            try:
+                with st.spinner("Generating answer..."):
+                    answer = retriever(doc, question)
+                st.success("Answer:")
+                st.write(answer)
+            except Exception as e:
+                st.error(f"Error: {str(e)}")
+                if "CUDA" in str(e) or "allocate" in str(e):
+                    st.warning("⚠️ GPU memory error. Make sure Ollama is running and the model is loaded. You can try restarting Ollama or using CPU mode.")
+        else:
+            st.warning("Please enter a question.")
 else:
-    question = st.text_input("Ask a question")
-    if st.button("Ask"):
-        answer = retrieve_from_db(question)
-        st.write(answer)
+    question = st.text_input("Ask a question about the ingested documents", key="question_no_file")
+    if st.button("Ask", key="ask_no_file"):
+        if question:
+            try:
+                with st.spinner("Searching and generating answer..."):
+                    answer = retrieve_from_db(question)
+                st.success("Answer:")
+                st.write(answer)
+            except Exception as e:
+                st.error(f"Error: {str(e)}")
+                if "CUDA" in str(e) or "allocate" in str(e):
+                    st.warning("⚠️ GPU memory error. Make sure Ollama is running and the model is loaded. You can try restarting Ollama or using CPU mode.")
+                elif "No such collection" in str(e):
+                    st.warning("⚠️ Vector database not found. Please run `python ingest.py` first to process documents.")
+        else:
+            st.warning("Please enter a question.")
 
 
 
