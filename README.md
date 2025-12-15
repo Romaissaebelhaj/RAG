@@ -1,55 +1,103 @@
-# Retriever-Augmented Generation (RAG)
+# Document Q&A System with RAG
 
-**Author:** Anouar Ouhssain  
-**GitHub:** [Eenwar/RAG](https://github.com/Eenwar/RAG)
+A document question-answering system built using Retrieval-Augmented Generation (RAG) architecture. This project leverages local language models through Ollama to create an intelligent chatbot that can answer questions based on your documents.
 
-**Retriever-Augmented Generation** (RAG) is a technique that enhances the quality and relevance of generated text by incorporating a retriever. The retriever selects the most pertinent context from external documents, which then informs the generation process. This approach is valuable for producing accurate and contextually relevant responses, as it provides the model with focused context from external sources.
+## Overview
 
----
+This application implements a RAG pipeline that processes documents, stores them in a vector database, and enables semantic search to provide contextual answers to user queries. The system runs entirely locally using Ollama models.
 
-## Building a RAG-Powered Chatbot
+## Features
 
-In this section, we demonstrate how to build a chatbot using RAG to answer questions based on a given context. We’ll use **Ollama models** and **embeddings** to create a simple Streamlit app capable of answering questions based on context ingested in a vector store database.
+- 📄 Document ingestion from local files
+- 🔍 Vector-based semantic search using Chroma DB
+- 💬 Interactive question-answering interface
+- 🚀 Local LLM inference with Ollama
+- 📊 Support for multiple document formats
 
-### Requirements 
-In order to run this app we need to install first our requirements dependencies using pip, to do that make sure to use the code below:
+## Installation
+
+### Prerequisites
+
+- Python 3.8+
+- Ollama installed on your system
+
+### Setup
+
+1. Clone the repository:
 ```bash
-$ pip install -r requirements.txt
-
+git clone https://github.com/Romaissaebelhaj/RAG.git
+cd RAG
 ```
 
-### Steps:
-
-1. **Ingesting Documents**: 
-   - The `ingest.py` script processes documents from the `documents` folder. This script extracts text from documents, splits it into chunks, generates embeddings, and stores them in a Chroma vector database.
-   
-2. **Generating Answers**:
-   - The `RAG.py` script retrieves answers using the ingested database. Optionally, it can answer queries based on a PDF uploaded by the user.
-
----
-
-
-
-## Ollama
-
-Ollama is a library built on top of the Hugging Face Transformers library, offering an easy way to implement Retriever-Augmented Generation (RAG) in projects. With a simple API, Ollama enables seamless integration of any retriever and generator model from the Hugging Face model hub. 
-
-You can download Ollama from its [official website](https://ollama.com/).
-
----
-
-### Using Mistral with Ollama
-
-**Mistral** is a large language model available through Ollama, trained on a mix of supervised and unsupervised data. To use Mistral with Ollama, run the following command:
-
+2. Install Python dependencies:
 ```bash
-$ ollama pull mistral
+pip install -r requirements.txt
 ```
 
-**Mxbai-embed-large**  was trained with no overlap of the MTEB data, which indicates that the model generalizes well across several domains, tasks and text length, in embedding your dataset. To use Mxbai-embed model with Ollama, run the following command: 
+3. Download required Ollama models:
 ```bash
-$ ollama pull mxbai-embed-large
+ollama pull mistral
+ollama pull mxbai-embed-large
 ```
 
+## Usage
 
+### 1. Document Ingestion
 
+Place your documents in the `documents/` folder, then run:
+
+```bash
+python ingest.py
+```
+
+This script will:
+- Load documents from the documents folder
+- Split text into manageable chunks
+- Generate embeddings using mxbai-embed-large
+- Store vectors in Chroma database
+
+### 2. Running the Application
+
+Launch the Streamlit interface:
+
+```bash
+streamlit run RAG.py
+```
+
+The application will open in your browser where you can ask questions about your documents.
+
+## Project Structure
+
+```
+RAG/
+├── ingest.py              # Document processing and vector storage
+├── RAG.py                 # Main application with Streamlit UI
+├── requirements.txt       # Python dependencies
+├── documents/            # Place your documents here
+└── TP_db/               # Chroma vector database storage
+```
+
+## How It Works
+
+1. **Document Processing**: Documents are loaded and split into chunks for optimal retrieval
+2. **Embedding Generation**: Text chunks are converted to vector embeddings
+3. **Vector Storage**: Embeddings are stored in Chroma database for fast similarity search
+4. **Query Processing**: User questions are embedded and matched against stored vectors
+5. **Answer Generation**: Relevant context is passed to Mistral LLM to generate accurate answers
+
+## Technologies Used
+
+- **Ollama**: Local LLM inference
+- **Mistral**: Language model for answer generation
+- **mxbai-embed-large**: Embedding model for semantic search
+- **Chroma**: Vector database for document storage
+- **LangChain**: Framework for RAG pipeline
+- **Streamlit**: Web interface
+
+## License
+
+MIT License
+
+## Acknowledgments
+
+Built with open-source tools and models from the AI community.
